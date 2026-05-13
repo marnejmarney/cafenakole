@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>café Na kole – Výběrová káva | Hradec Králové</title>
+  <meta name="description" content="Kavárna s výběrovou kávou na Velkém náměstí v Hradci Králové. Espresso, alternativní přípravy, kávový catering. Tel: 495 458 460."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:   #0c0805;
+      --bg2:  #140f09;
+      --bg3:  #1c1510;
+      --espresso: #2a1c10;
+      --amber:#cc8c1e;
+      --amber2:#e8a830;
+      --red:  #9c2618;
+      --cream:#f0e4ce;
+      --cream2:#d8c8ae;
+      --warm: #8c6040;
+      --muted:#6a5040;
+      --border:rgba(204,140,30,.18);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--cream);overflow-x:hidden}
+    h1,h2,h3,h4{font-family:'Crimson Text',serif}
+    a{color:inherit;text-decoration:none}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--amber);border-radius:2px}
+
+    /* STEAM CANVAS */
+    #steam-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+
+    /* COFFEE RING PATTERN BG */
+    body::before{
+      content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+      background-image:radial-gradient(circle 60px at 20% 30%,rgba(204,140,30,.04) 0%,transparent 60%),
+                       radial-gradient(circle 40px at 75% 65%,rgba(204,140,30,.03) 0%,transparent 60%),
+                       radial-gradient(circle 80px at 50% 80%,rgba(204,140,30,.03) 0%,transparent 60%);
+    }
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1.3rem 3.5rem;transition:all .5s}
+    nav.scrolled{background:rgba(12,8,5,.97);backdrop-filter:blur(20px);padding:.9rem 3.5rem;border-bottom:1px solid var(--border);box-shadow:0 2px 40px rgba(0,0,0,.7)}
+    .logo{font-family:'Crimson Text',serif;font-size:1.5rem;font-style:italic;color:var(--cream);letter-spacing:.5px;display:flex;align-items:center;gap:.5rem}
+    .logo-dot{width:8px;height:8px;background:var(--amber);border-radius:50%;display:inline-block;box-shadow:0 0 8px rgba(204,140,30,.6)}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{color:rgba(240,228,206,.65);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;font-weight:600;font-family:'Nunito',sans-serif;transition:color .3s;position:relative}
+    .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--amber);transform:scaleX(0);transition:transform .35s;border-radius:1px}
+    .nav-links a:hover{color:var(--amber)}.nav-links a:hover::after{transform:scaleX(1)}
+    .nav-res{background:var(--red) !important;color:var(--cream) !important;padding:.45rem 1.3rem;border-radius:2px;font-weight:700 !important;letter-spacing:1px !important}
+    .nav-res::after{display:none !important}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+    .hamburger span{display:block;width:24px;height:1.5px;background:var(--cream);border-radius:1px;transition:all .3s}
+    .mob-menu{display:none;position:fixed;inset:0;z-index:1100;background:rgba(12,8,5,.99);flex-direction:column;align-items:center;justify-content:center;gap:2.5rem}
+    .mob-menu.open{display:flex}
+    .mob-menu a{font-family:'Crimson Text',serif;font-size:3rem;font-style:italic;color:var(--cream);transition:color .3s}
+    .mob-menu a:hover{color:var(--amber)}
+    .mob-close{position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:var(--cream);font-size:2rem;cursor:pointer;line-height:1}
+
+    /* HERO */
+    #hero{height:100vh;min-height:660px;position:relative;display:flex;align-items:center;overflow:hidden}
+    .hero-bg{position:absolute;inset:0;background:url('http://www.cafenakole.cz/wp-content/uploads/2014/11/04.jpg') center/cover no-repeat;filter:brightness(.28) saturate(.9);animation:hzoom 22s ease-in-out infinite alternate}
+    @keyframes hzoom{from{transform:scale(1.05)}to{transform:scale(1.12) translateX(-1%)}}
+    .hero-ov{position:absolute;inset:0;background:linear-gradient(120deg,rgba(12,8,5,.95) 0%,rgba(12,8,5,.45) 55%,rgba(12,8,5,.8) 100%)}
+    .hero-inner{position:relative;z-index:5;padding:2rem 4rem;max-width:820px}
+    .hero-tag{display:inline-flex;align-items:center;gap:1rem;font-size:.7rem;letter-spacing:4px;text-transform:uppercase;font-weight:700;color:var(--amber);margin-bottom:1.4rem;font-family:'Nunito',sans-serif}
+    .hero-tag::before{content:'';width:32px;height:1px;background:var(--amber);border-radius:1px}
+    .hero-h1{font-size:clamp(3.5rem,9vw,7rem);font-weight:600;line-height:1;color:var(--cream);margin-bottom:.4rem;font-style:italic}
+    .hero-h1 .nakole{color:var(--amber);display:block}
+    .hero-sub{font-size:clamp(.95rem,1.8vw,1.1rem);font-weight:400;color:rgba(240,228,206,.72);margin:1.2rem 0 2.5rem;letter-spacing:.3px;line-height:1.7}
+    .hero-sub strong{color:var(--amber);font-weight:600}
+    .hero-btns{display:flex;gap:1rem;flex-wrap:wrap}
+    .btn{display:inline-block;padding:.85rem 2.2rem;border-radius:2px;font-weight:700;font-size:.82rem;font-family:'Nunito',sans-serif;text-transform:uppercase;letter-spacing:1.5px;transition:all .35s;cursor:pointer;border:1px solid transparent}
+    .btn-a{background:var(--amber);color:var(--bg);border-color:var(--amber);box-shadow:0 0 20px rgba(204,140,30,.25)}
+    .btn-a:hover{background:transparent;color:var(--amber);box-shadow:0 0 30px rgba(204,140,30,.4);transform:translateY(-2px)}
+    .btn-r{background:var(--red);color:var(--cream);border-color:var(--red)}
+    .btn-r:hover{background:transparent;color:var(--red);transform:translateY(-2px)}
+    .btn-g{background:transparent;color:var(--cream);border-color:rgba(240,228,206,.25)}
+    .btn-g:hover{border-color:var(--amber);color:var(--amber);transform:translateY(-2px)}
+    .scroll-ind{position:absolute;bottom:2.5rem;right:4rem;z-index:5;display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(240,228,206,.35);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;font-family:'Nunito',sans-serif;animation:bob 3s ease-in-out infinite}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+    /* AMBER LINE */
+    .hero-line{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--amber),var(--amber2),var(--amber),transparent);animation:shimmer 4s ease-in-out infinite}
+    @keyframes shimmer{0%,100%{opacity:.5}50%{opacity:1}}
+
+    /* SECTIONS */
+    section{padding:6rem 2rem;position:relative;z-index:2}
+    .container{max-width:1160px;margin:0 auto}
+    .slabel{display:inline-flex;align-items:center;gap:.7rem;font-family:'Nunito',sans-serif;font-size:.68rem;letter-spacing:4px;text-transform:uppercase;font-weight:700;color:var(--amber);margin-bottom:.5rem}
+    .slabel::before{content:'';width:24px;height:1px;background:var(--amber);display:block}
+    .stitle{font-size:clamp(2rem,5vw,3.2rem);font-weight:600;color:var(--cream);margin-bottom:.8rem;line-height:1.15;font-style:italic}
+    .stitle em{color:var(--amber);font-style:normal}
+    .sdiv{display:flex;align-items:center;gap:1.2rem;margin-bottom:3.5rem}
+    .sdl{flex:1;max-width:70px;height:1px;background:linear-gradient(to right,var(--amber),transparent)}
+    .sdl.r{background:linear-gradient(to left,var(--amber),transparent)}
+    .sdot{width:6px;height:6px;background:var(--amber);border-radius:50%;box-shadow:0 0 10px rgba(204,140,30,.8);animation:dpulse 2.5s ease-in-out infinite}
+    @keyframes dpulse{0%,100%{box-shadow:0 0 6px rgba(204,140,30,.4)}50%{box-shadow:0 0 18px rgba(204,140,30,1)}}
+
+    /* INTRO STRIP */
+    #intro{background:var(--bg2);padding:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .intro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+    .intro-item{background:var(--bg2);padding:2.2rem 1.5rem;text-align:center;transition:background .35s}
+    .intro-item:hover{background:rgba(204,140,30,.06)}
+    .intro-ico{font-size:2rem;display:block;margin-bottom:.8rem}
+    .intro-item h3{font-family:'Crimson Text',serif;font-size:1.2rem;color:var(--cream);margin-bottom:.3rem;font-style:italic}
+    .intro-item p{color:var(--muted);font-size:.83rem;line-height:1.6}
+
+    /* O KAVÁRNĚ */
+    #okavarne{background:var(--bg)}
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+    .about-img-wrap{position:relative}
+    .about-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:2px;filter:brightness(.9) saturate(.85)}
+    .about-img-badge{
+      position:absolute;bottom:-1.5rem;right:-1.5rem;
+      width:110px;height:110px;background:var(--amber);border-radius:50%;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      font-family:'Crimson Text',serif;color:var(--bg);text-align:center;
+      box-shadow:0 8px 30px rgba(204,140,30,.4);
+      animation:rotate 20s linear infinite;
+    }
+    @keyframes rotate{to{transform:rotate(360deg)}}
+    .about-img-badge .bn{font-size:2rem;font-weight:600;line-height:1}
+    .about-img-badge .bl{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;font-family:'Nunito',sans-serif;margin-top:.2rem}
+    .about-text h2{font-size:clamp(1.8rem,4vw,2.8rem);color:var(--cream);font-style:italic;margin-bottom:1.5rem;line-height:1.2}
+    .about-text h2 em{color:var(--amber);font-style:normal}
+    .about-text p{color:var(--cream2);font-size:.95rem;line-height:1.9;margin-bottom:1.2rem}
+    .about-pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.5rem}
+    .pill{background:rgba(204,140,30,.1);border:1px solid rgba(204,140,30,.2);color:var(--amber);padding:.35rem .9rem;border-radius:20px;font-size:.75rem;font-weight:600;letter-spacing:.5px;font-family:'Nunito',sans-serif}
+
+    /* CURRENT COFFEES */
+    #kavy{background:var(--bg2)}
+    .coffee-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+    .coffee-card{background:var(--bg3);border:1px solid var(--border);border-radius:2px;padding:1.6rem;transition:all .35s;position:relative;overflow:hidden}
+    .coffee-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--amber),var(--red));transform:scaleX(0);transition:transform .4s}
+    .coffee-card:hover{transform:translateY(-4px);border-color:rgba(204,140,30,.35)}.coffee-card:hover::before{transform:scaleX(1)}
+    .coffee-origin{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:.5rem;font-family:'Nunito',sans-serif}
+    .coffee-card h3{font-family:'Crimson Text',serif;font-size:1.3rem;color:var(--cream);font-style:italic;margin-bottom:.4rem}
+    .coffee-detail{color:var(--muted);font-size:.8rem;line-height:1.6;margin-bottom:.8rem}
+    .coffee-taste{background:rgba(204,140,30,.08);border-left:2px solid var(--amber);padding:.5rem .8rem;font-size:.78rem;color:var(--cream2);font-style:italic;border-radius:0 2px 2px 0}
+
+    /* DRINK MENU */
+    #menu{background:var(--bg)}
+    .mtabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2.5rem}
+    .mtab{padding:.5rem 1.4rem;background:transparent;border:1px solid var(--border);border-radius:20px;color:rgba(240,228,206,.55);cursor:pointer;font-family:'Nunito',sans-serif;font-size:.78rem;letter-spacing:1px;text-transform:uppercase;font-weight:600;transition:all .3s}
+    .mtab.on{background:var(--amber);color:var(--bg);border-color:var(--amber);font-weight:700}
+    .mtab:not(.on):hover{background:rgba(204,140,30,.12);color:var(--amber);border-color:rgba(204,140,30,.3)}
+    .mpanel{display:none;animation:fadein .4s ease}.mpanel.on{display:block}
+    @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .mcat{margin-bottom:2.5rem}
+    .mcat-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+    .mcat-ico{width:36px;height:36px;background:rgba(204,140,30,.1);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+    .mcat-head h3{font-family:'Crimson Text',serif;font-size:1.4rem;color:var(--amber);font-style:italic}
+    .mitems{display:grid;grid-template-columns:repeat(2,1fr);gap:0 2.5rem}
+    .mitem{display:flex;justify-content:space-between;align-items:baseline;padding:.65rem 0;border-bottom:1px solid rgba(204,140,30,.07);gap:1rem}
+    .mitem:last-child{border-bottom:none}
+    .miname{color:var(--cream);font-size:.88rem;font-weight:500}
+    .midesc{color:var(--muted);font-size:.73rem;display:block;margin-top:.1rem;font-style:italic}
+    .miprice{color:var(--amber);font-family:'Crimson Text',serif;font-size:1.1rem;font-weight:600;white-space:nowrap}
+    .menu-note{background:rgba(204,140,30,.06);border:1px solid rgba(204,140,30,.15);border-radius:2px;padding:1rem 1.4rem;margin-bottom:2rem;font-size:.83rem;color:rgba(240,228,206,.7);line-height:1.7;font-style:italic}
+
+    /* GALLERY */
+    #gallery{background:var(--bg2);padding:6rem 0}
+    #gallery .container{padding:0 2rem;margin-bottom:2rem}
+    .ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+    .gitem{overflow:hidden;cursor:pointer;position:relative;background:var(--espresso)}
+    .gitem:nth-child(1){grid-column:span 2;grid-row:span 2}
+    .gitem img{width:100%;height:100%;object-fit:cover;display:block;min-height:200px;transition:transform .6s,filter .5s;filter:brightness(.85) saturate(.8)}
+    .gitem:nth-child(1) img{min-height:420px}
+    .gitem:hover img{transform:scale(1.08);filter:brightness(.7) saturate(1.1)}
+    .gov{position:absolute;inset:0;background:linear-gradient(to top,rgba(204,140,30,.2),transparent 55%);opacity:0;transition:opacity .4s}
+    .gitem:hover .gov{opacity:1}
+
+    /* CATERING */
+    #catering{position:relative;padding:8rem 2rem;overflow:hidden}
+    .cat-bg{position:absolute;inset:0;background:url('http://www.cafenakole.cz/wp-content/uploads/2016/07/stanek_oap-1024x574.jpg') center/cover;filter:brightness(.18) saturate(.7)}
+    .cat-ov{position:absolute;inset:0;background:rgba(12,8,5,.87)}
+    .cat-in{position:relative;z-index:2;max-width:820px;margin:0 auto;text-align:center}
+    .cat-in h2{font-family:'Crimson Text',serif;font-size:clamp(2.2rem,5vw,4rem);color:var(--cream);font-style:italic;margin-bottom:1rem;line-height:1.1}
+    .cat-in h2 em{color:var(--amber)}
+    .cat-in p{color:rgba(240,228,206,.7);font-size:1rem;margin-bottom:2.5rem;line-height:1.8}
+    .cat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:2.5rem}
+    .cat-card{background:rgba(20,15,9,.8);border:1px solid var(--border);border-radius:2px;padding:1.8rem;text-align:center;backdrop-filter:blur(10px);transition:all .35s}
+    .cat-card:hover{border-color:rgba(204,140,30,.4);background:rgba(204,140,30,.07);transform:translateY(-4px)}
+    .cat-ico{font-size:2rem;display:block;margin-bottom:.7rem}
+    .cat-card h4{font-family:'Crimson Text',serif;font-size:1.2rem;color:var(--cream);font-style:italic;margin-bottom:.5rem}
+    .cat-card p{color:var(--muted);font-size:.82rem;line-height:1.6}
+
+    /* CONTACT */
+    #kontakt{background:var(--bg3)}
+    .cg{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+    .cg h3{font-family:'Crimson Text',serif;font-size:2rem;color:var(--amber);font-style:italic;margin-bottom:1.8rem}
+    .citem{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.3rem}
+    .cion{width:42px;height:42px;background:rgba(204,140,30,.1);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+    .ctxt{display:flex;flex-direction:column;gap:.2rem}
+    .ctxt strong{color:var(--cream2);font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;font-family:'Nunito',sans-serif}
+    .ctxt span,.ctxt a{color:var(--muted);font-size:.9rem;transition:color .3s}
+    .ctxt a:hover{color:var(--amber)}
+    .oh-wrap{margin-top:1.5rem}
+    .oh-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(204,140,30,.08);font-size:.85rem}
+    .oh-row:last-child{border-bottom:none}
+    .oh-day{color:var(--cream2)}
+    .oh-time{color:var(--amber);font-weight:600;font-family:'Nunito',sans-serif}
+    .map-frame{border-radius:2px;overflow:hidden;border:1px solid var(--border)}
+    .map-frame iframe{display:block;width:100%;height:320px;border:none}
+    .soc-row{display:flex;gap:.6rem;margin-top:1.3rem;flex-wrap:wrap}
+    .sbtn{padding:.4rem 1rem;border:1px solid var(--border);border-radius:20px;color:rgba(240,228,206,.6);font-size:.75rem;font-weight:600;transition:all .3s;font-family:'Nunito',sans-serif;letter-spacing:.5px}
+    .sbtn:hover{border-color:var(--amber);color:var(--amber);background:rgba(204,140,30,.07)}
+
+    /* FOOTER */
+    footer{background:#070402;padding:2.5rem 2rem;text-align:center;border-top:1px solid var(--border)}
+    footer .flogo{font-family:'Crimson Text',serif;font-size:1.8rem;font-style:italic;color:var(--cream);margin-bottom:.5rem}
+    footer .flogo em{color:var(--amber)}
+    footer p{color:var(--muted);font-size:.8rem;margin-top:.3rem}
+    footer a{color:var(--amber)}
+    footer .fline{width:50px;height:1px;background:linear-gradient(90deg,transparent,var(--amber),transparent);margin:.8rem auto}
+
+    /* LIGHTBOX */
+    .lb{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.95);align-items:center;justify-content:center}
+    .lb.open{display:flex}
+    .lb img{max-width:90vw;max-height:85vh;object-fit:contain}
+    .lb-close{position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:var(--cream);font-size:2.5rem;cursor:pointer;opacity:.7;transition:opacity .2s}
+    .lb-close:hover{opacity:1}
+
+    /* SCROLL REVEAL */
+    .rv{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s ease}
+    .rv.in{opacity:1;transform:none}
+    .rv-l{opacity:0;transform:translateX(-26px);transition:opacity .75s ease,transform .75s ease}
+    .rv-l.in{opacity:1;transform:none}
+    .rv-r{opacity:0;transform:translateX(26px);transition:opacity .75s ease,transform .75s ease}
+    .rv-r.in{opacity:1;transform:none}
+
+    /* RESPONSIVE */
+    @media(max-width:1024px){
+      .intro-grid{grid-template-columns:repeat(2,1fr)}
+      .about-grid{grid-template-columns:1fr;gap:3rem}
+      .coffee-grid{grid-template-columns:repeat(2,1fr)}
+      .cat-cards{grid-template-columns:1fr}
+      .cg{grid-template-columns:1fr;gap:2.5rem}
+      .ggrid{grid-template-columns:repeat(2,1fr)}
+      .gitem:nth-child(1){grid-column:span 2;grid-row:span 1}
+    }
+    @media(max-width:768px){
+      nav{padding:1rem 1.5rem}
+      nav.scrolled{padding:.75rem 1.5rem}
+      .nav-links{display:none}
+      .hamburger{display:flex}
+      .hero-inner{padding:2rem 1.5rem}
+      .mitems{grid-template-columns:1fr}
+      .coffee-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:480px){
+      section{padding:4rem 1.2rem}
+      .intro-grid{grid-template-columns:1fr}
+      .about-img-badge{width:80px;height:80px}
+      .about-img-badge .bn{font-size:1.5rem}
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="steam-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="logo">
+    <span class="logo-dot"></span>
+    café <em style="color:var(--amber)">Na kole</em>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#hero">Úvod</a></li>
+    <li><a href="#kavy">Aktuální kávy</a></li>
+    <li><a href="#menu">Nápojový lístek</a></li>
+    <li><a href="#gallery">Galerie</a></li>
+    <li><a href="#catering">Catering</a></li>
+    <li><a href="#kontakt">Kontakt</a></li>
+    <li><a href="tel:495458460" class="nav-res">📞 Zavolat</a></li>
+  </ul>
+  <button class="hamburger" id="ham"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mob-menu" id="mobmenu">
+  <button class="mob-close" id="mobclose">✕</button>
+  <a href="#hero" class="mob-link">Úvod</a>
+  <a href="#kavy" class="mob-link">Kávy</a>
+  <a href="#menu" class="mob-link">Nápojový lístek</a>
+  <a href="#gallery" class="mob-link">Galerie</a>
+  <a href="#catering" class="mob-link">Catering</a>
+  <a href="#kontakt" class="mob-link">Kontakt</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-line"></div>
+  <div class="hero-bg"></div>
+  <div class="hero-ov"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">Výběrová kavárna · Velké náměstí · Hradec Králové</div>
+    <h1 class="hero-h1">
+      café
+      <span class="nakole">Na kole.</span>
+    </h1>
+    <p class="hero-sub">
+      Kavárna s <strong>výběrovou kávou</strong> z předních českých a zahraničních pražíren.<br/>
+      Espresso, alternativní přípravy, speciality &amp; kávový <strong>catering</strong>.
+    </p>
+    <div class="hero-btns">
+      <a href="#kavy" class="btn btn-a">Aktuální kávy</a>
+      <a href="#menu" class="btn btn-r">Nápojový lístek</a>
+      <a href="#kontakt" class="btn btn-g">Kde nás najdete</a>
+    </div>
+  </div>
+  <div class="scroll-ind">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="18" height="18"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    scroll
+  </div>
+</section>
+
+<!-- INTRO STRIP -->
+<section id="intro">
+  <div class="container">
+    <div class="intro-grid">
+      <div class="intro-item rv">
+        <span class="intro-ico">☕</span>
+        <h3>Výběrová káva</h3>
+        <p>Arabica z předních pražíren – Doubleshot, La Bohème Café a dalších</p>
+      </div>
+      <div class="intro-item rv">
+        <span class="intro-ico">🫧</span>
+        <h3>Alternativní metody</h3>
+        <p>Hario V60, Aeropress, Vacuum pot – každá káva připravená s péčí</p>
+      </div>
+      <div class="intro-item rv">
+        <span class="intro-ico">🌿</span>
+        <h3>Rostlinné mléko</h3>
+        <p>Sójové nebo ovesné mléko k dispozici ke každému nápoji</p>
+      </div>
+      <div class="intro-item rv">
+        <span class="intro-ico">🚲</span>
+        <h3>Kávový catering</h3>
+        <p>Přijedeme s kavárnou přímo na vaši akci nebo festival</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- O KAVÁRNĚ -->
+<section id="okavarne">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-wrap rv-l">
+        <img src="http://www.cafenakole.cz/wp-content/uploads/2016/05/dvorecek.jpg" alt="Dvorečky café Na kole" class="about-img"/>
+        <div class="about-img-badge">
+          <span class="bn">☕</span>
+          <span class="bl">Od roku<br/>2013</span>
+        </div>
+      </div>
+      <div class="about-text rv-r">
+        <div class="slabel">O kavárně</div>
+        <h2>Místo pro <em>milovníky</em> dobré kávy</h2>
+        <p>Jsme kavárna s výběrovou kávou přímo na Velkém náměstí v Hradci Králové. Připravujeme espresso a kávové nápoje z čerstvě pražených káv odrůdy Arabica od předních českých a zahraničních pražíren.</p>
+        <p>Rádi vám poradíme s výběrem – ať jste zkušení kávovníci nebo teprve začínáte svou cestu světem specialty coffee. Kávu si můžete dát také sebou – do jednorázového kelímku, zálohovaného <strong>Otoč kelímku</strong> nebo do vlastního (s 10% slevou!).</p>
+        <div class="about-pills">
+          <span class="pill">Arabica odrůdy</span>
+          <span class="pill">Pražírna Doubleshot</span>
+          <span class="pill">La Bohème Café</span>
+          <span class="pill">Otoč kelímek</span>
+          <span class="pill">Vlastní kelímek −10%</span>
+          <span class="pill">Dvorečky</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AKTUÁLNÍ KÁVY -->
+<section id="kavy">
+  <div class="container">
+    <div class="slabel rv">Pražírna Doubleshot &amp; La Bohème Café</div>
+    <h2 class="stitle rv">Aktuální <em>nabídka káv</em></h2>
+    <div class="sdiv rv"><div class="sdl"></div><div class="sdot"></div><div class="sdl r"></div></div>
+    <div class="coffee-grid">
+      <div class="coffee-card rv">
+        <div class="coffee-origin">🇰🇪 Keňa</div>
+        <h3>Githathaini</h3>
+        <div class="coffee-detail">Pražírna Doubleshot · Farma Karatina<br/>Odrůdy SL28 a SL35 · promyté zpracování</div>
+        <div class="coffee-taste">♦ červený rybíz, rebarbora, levandule</div>
+      </div>
+      <div class="coffee-card rv">
+        <div class="coffee-origin">🇵🇦 Panama</div>
+        <h3>Los Lajones</h3>
+        <div class="coffee-detail">Pražírna Doubleshot · Farmář Graciano Cruz<br/>Odrůda Caturra · anaerobní fermentace</div>
+        <div class="coffee-taste">♦ mango, višně v čokoládě, pomerančová kůra</div>
+      </div>
+      <div class="coffee-card rv">
+        <div class="coffee-origin">🇨🇴 Kolumbie</div>
+        <h3>La Loma</h3>
+        <div class="coffee-detail">Pražírna Doubleshot · Farmář Luis Galindez<br/>Odrůda růžový bourbon · promyté zpracování</div>
+        <div class="coffee-taste">♦ bezinky, hroznové víno, cukrová třtina</div>
+      </div>
+      <div class="coffee-card rv">
+        <div class="coffee-origin">🇷🇼 Rwanda</div>
+        <h3>Coko</h3>
+        <div class="coffee-detail">Pražírna Doubleshot · Farma Twongerekawa<br/>Odrůda Bourbon · promyté zpracování</div>
+        <div class="coffee-taste">♦ mléčná čokoláda, pomeranč, vanilka, hřebíček</div>
+      </div>
+      <div class="coffee-card rv">
+        <div class="coffee-origin">🇨🇷 Kostarika</div>
+        <h3>Trapiche</h3>
+        <div class="coffee-detail">Pražírna Doubleshot · Farma Santa Rosa 1900<br/>Odrůda Catuai · honey zpracování</div>
+        <div class="coffee-taste">♦ žluté ovoce, rozinky, kakao</div>
+      </div>
+      <div class="coffee-card rv">
+        <div class="coffee-origin">🇧🇷 Brazílie</div>
+        <h3>Fortaleza</h3>
+        <div class="coffee-detail">Pražírna La Bohème Café · Projekt FAF<br/>Odrůda Yellow Bourbon · suché zpracování</div>
+        <div class="coffee-taste">♦ tmavá čokoláda, arašídové máslo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NÁPOJOVÝ LÍSTEK -->
+<section id="menu">
+  <div class="container">
+    <div class="slabel rv">Kompletní nabídka nápojů</div>
+    <h2 class="stitle rv">Nápojový <em>lístek</em></h2>
+    <div class="sdiv rv"><div class="sdl"></div><div class="sdot"></div><div class="sdl r"></div></div>
+    <div class="menu-note rv">
+      ☕ Kávu si můžete dát <strong>s sebou</strong> do kelímku – vlastní kelímek nebo Otoč kelímek (záloha 50 Kč) = <strong>10% sleva</strong> na nápoj.
+      Sojové mléko <strong>+10 Kč</strong> · Ovesné mléko <strong>+15 Kč</strong>
+    </div>
+    <div class="mtabs rv">
+      <button class="mtab on" data-m="alternativni">☕ Alternativní metody</button>
+      <button class="mtab" data-m="espresso">Espresso nápoje</button>
+      <button class="mtab" data-m="speciality">Speciality &amp; ledové</button>
+      <button class="mtab" data-m="nealkohol">Nealkoholické</button>
+      <button class="mtab" data-m="teple">Čaje &amp; čokoláda</button>
+      <button class="mtab" data-m="alkohol">Alkohol</button>
+    </div>
+
+    <!-- ALTERNATIVNÍ METODY -->
+    <div class="mpanel on" id="m-alternativni">
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">☕</div><h3>Alternativní metody přípravy</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Batch brew</span><span class="midesc">Rozlévaná překapávaná káva dle denní nabídky, 200 ml</span></div><span class="miprice">55 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Filtrovaná káva</span><span class="midesc">Ručně filtrovaná přes papírový filtr Hario V60, 250 ml</span></div><span class="miprice">65 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Aeropress</span><span class="midesc">Silnější chuť, výraznější tělo, ručně připravované, 250 ml</span></div><span class="miprice">70 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Vacuum pot</span><span class="midesc">Opravdový kávový rituál, plná a výrazná chuť, 350 ml</span></div><span class="miprice">100 Kč</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESPRESSO -->
+    <div class="mpanel" id="m-espresso">
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">🫘</div><h3>Nápoje na bázi espressa</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Espresso</span><span class="midesc">cca 9 g, cca 22 ml</span></div><span class="miprice">42 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Espresso americano</span><span class="midesc">espresso prodloužené horkou vodou, cca 9 g</span></div><span class="miprice">44 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Double espresso</span><span class="midesc">dvojité espresso, cca 18 g, cca 44 ml</span></div><span class="miprice">62 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Espresso macchiato</span><span class="midesc">espresso s mléčnou mikropěnou, cca 9 g, 60 ml</span></div><span class="miprice">47 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Cappuccino</span><span class="midesc">espresso s mléčnou mikropěnou, cca 9 g, 150 ml</span></div><span class="miprice">52 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Caffé Latte</span><span class="midesc">espresso s mléčnou mikropěnou, cca 9 g, 250 ml</span></div><span class="miprice">57 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Flat White</span><span class="midesc">double espresso s mléčnou mikropěnou, 18 g, 180 ml</span></div><span class="miprice">67 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Double Caffé Latte</span><span class="midesc">double espresso s mléčnou mikropěnou, 18 g, 250 ml</span></div><span class="miprice">72 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Extra shot espressa</span><span class="midesc">cca 9 g, 22 ml</span></div><span class="miprice">20 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Mléko</span><span class="midesc">cca 30 ml</span></div><span class="miprice">5 Kč</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPECIALITY -->
+    <div class="mpanel" id="m-speciality">
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">🧊</div><h3>Kávové speciality &amp; ledové kávy</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Filtr na led</span><span class="midesc">káva filtrovaná na led, 250 ml</span></div><span class="miprice">75 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Espresso tonic</span><span class="midesc">espresso, tonic, led, osvěžující kombinace, 160 ml</span></div><span class="miprice">54 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Ice Latte</span><span class="midesc">latte macchiato s ledem, 230 ml</span></div><span class="miprice">58 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Affogato</span><span class="midesc">zmrzlina zalitá espressem, 100 ml</span></div><span class="miprice">54 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Indian Summer</span><span class="midesc">káva, rum Relicario, višňový sirup s cejlonskou skořicí</span></div><span class="miprice">110 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Irská káva</span><span class="midesc">třtinový cukr, whiskey Jameson, filtrovaná káva, smetana, 250 ml</span></div><span class="miprice">89 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Wiener Neustadt</span><span class="midesc">naše verze vídeňské kávy, 220 ml</span></div><span class="miprice">64 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Café au lait</span><span class="midesc">filtrovaná káva s mléčnou mikropěnou, ranní káva!, 330 ml</span></div><span class="miprice">68 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Espresso Gin Gimlet</span><span class="midesc">double espresso, limetková šťáva, gin Tanqueray, 110 ml</span></div><span class="miprice">100 Kč</span></div>
+          <div class="mitem"><div><span class="miname">White Russian Espresso</span><span class="midesc">káva, vanilka, vodka a smetana – i horká verze!, 150 ml</span></div><span class="miprice">80 Kč</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEALKOHOLICKÉ -->
+    <div class="mpanel" id="m-nealkohol">
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">🍋</div><h3>Nealkoholické studené nápoje</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Naše limonáda</span><span class="midesc">z vlastních sirupů, dle nabídky, s ovocem</span></div><span class="miprice">40 / 54 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Proviant Kola</span><span class="midesc">330 ml</span></div><span class="miprice">46 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Fermentáda</span><span class="midesc">lehce fermentovaná citronová limonáda, 330 ml</span></div><span class="miprice">44 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Jablečný mošt</span><span class="midesc">Polabský mošt, 200 ml</span></div><span class="miprice">36 Kč</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEPLÉ NÁPOJE -->
+    <div class="mpanel" id="m-teple">
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">🍵</div><h3>Čaje Harney &amp; Sons (400 ml)</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Earl Grey</span><span class="midesc">černý čaj s bergamotem</span></div><span class="miprice">50 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Paris</span><span class="midesc">ochucený černý čaj</span></div><span class="miprice">50 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Gunpowder</span><span class="midesc">sypaný zelený čaj</span></div><span class="miprice">50 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Hot Cinnamon Spice</span><span class="midesc">černý čaj se skořicí</span></div><span class="miprice">50 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Pomegranate Oolong</span><span class="midesc">oolong s granátovým jablkem</span></div><span class="miprice">50 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Mint Verbena</span><span class="midesc">mátový čaj</span></div><span class="miprice">50 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Rooibos</span></div><span class="miprice">50 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Ovocný čaj</span></div><span class="miprice">50 Kč</span></div>
+        </div>
+      </div>
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">🍫</div><h3>Čokoláda &amp; kakao</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Horká čokoláda</span><span class="midesc">Jordi's Hradec Králové, 150 ml</span></div><span class="miprice">52 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Horká bílá čokoláda</span><span class="midesc">La Bohème Café, Belgie/Dominikánská rep., 30%, 150 ml</span></div><span class="miprice">52 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Kakao</span><span class="midesc">220 ml</span></div><span class="miprice">56 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Chilli do čokolády</span></div><span class="miprice">6 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Čaj ze sušených květů</span><span class="midesc">dle nabídky, 600 ml</span></div><span class="miprice">54 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Zázvorový čaj</span><span class="midesc">čerstvý s citronem, 600 ml</span></div><span class="miprice">56 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Svařený mošt</span><span class="midesc">200 ml</span></div><span class="miprice">52 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Med</span><span class="midesc">k čaji nebo jinému nápoji</span></div><span class="miprice">6 Kč</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALKOHOL -->
+    <div class="mpanel" id="m-alkohol">
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">🍺</div><h3>Pivo &amp; víno</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Bernard světlé 11°</span><span class="midesc">500 ml</span></div><span class="miprice">29 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Bernard Free</span><span class="midesc">nealko pivo, 500 ml</span></div><span class="miprice">30 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Cider Magnetic Apple</span><span class="midesc">jablečný sladký, 330 ml</span></div><span class="miprice">49 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Magnetic Apple Premium</span><span class="midesc">jablečný suchý, 330 ml</span></div><span class="miprice">52 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Chardonnay</span><span class="midesc">rozlévané bílé polosladké, Španělsko, 100 ml</span></div><span class="miprice">22 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Merlot</span><span class="midesc">červené polosladké rozlévané, Španělsko, 100 ml</span></div><span class="miprice">22 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Vinařství Pavel Mayer – bílé</span><span class="midesc">suché, Mikulov, odrůda dle nabídky, 100 ml</span></div><span class="miprice">32 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Vinařství Pavel Mayer – červené</span><span class="midesc">suché, Mikulov, odrůda dle nabídky, 100 ml</span></div><span class="miprice">32 Kč</span></div>
+        </div>
+      </div>
+      <div class="mcat">
+        <div class="mcat-head"><div class="mcat-ico">🍹</div><h3>Míchané nápoje &amp; destiláty (40 ml)</h3></div>
+        <div class="mitems">
+          <div class="mitem"><div><span class="miname">Gin Tonic</span><span class="midesc">Bombay Sapphire, tonic, 200 ml</span></div><span class="miprice">80 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Svařené víno</span><span class="midesc">červené nebo bílé, med, koření, 200 ml</span></div><span class="miprice">54 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Svařený mošt s calvadosem</span><span class="midesc">mošt, calvados, koření, 200 ml</span></div><span class="miprice">64 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Absinthová limonáda</span><span class="midesc">Bartida Absinth, sirup, jablečný džus, 330 ml</span></div><span class="miprice">60 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Glenfiddich</span><span class="midesc">single malt scotch whisky, 12 years</span></div><span class="miprice">100 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Jameson</span></div><span class="miprice">60 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Relicario Ron Dominicano</span><span class="midesc">rum, Dominikánská republika</span></div><span class="miprice">80 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Tanqueray gin</span></div><span class="miprice">70 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Slivovica Žufánek</span><span class="midesc">50 %</span></div><span class="miprice">62 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Meruňkovica Žufánek</span><span class="midesc">45 %</span></div><span class="miprice">64 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Calvados Papidoux Fine</span></div><span class="miprice">60 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Calvados Papidoux V.S.O.P.</span></div><span class="miprice">70 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Becherovka</span></div><span class="miprice">48 Kč</span></div>
+          <div class="mitem"><div><span class="miname">Port wine Royal Oporto</span><span class="midesc">Tawny</span></div><span class="miprice">48 Kč</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="container">
+    <div class="slabel rv">Naše kavárna</div>
+    <h2 class="stitle rv">café Na kole <em>v obrazech</em></h2>
+    <div class="sdiv rv"><div class="sdl"></div><div class="sdot"></div><div class="sdl r"></div></div>
+  </div>
+  <div class="ggrid">
+    <div class="gitem" onclick="openLb(this)"><img src="http://www.cafenakole.cz/wp-content/uploads/2016/05/IMG_9356-1024x682.jpg" alt="café Na kole"/><div class="gov"></div></div>
+    <div class="gitem" onclick="openLb(this)"><img src="http://www.cafenakole.cz/wp-content/uploads/2016/05/dvorecek.jpg" alt="Dvorečky"/><div class="gov"></div></div>
+    <div class="gitem" onclick="openLb(this)"><img src="http://www.cafenakole.cz/wp-content/uploads/2016/05/prague_coffee_festival.jpg" alt="Prague Coffee Festival"/><div class="gov"></div></div>
+    <div class="gitem" onclick="openLb(this)"><img src="http://www.cafenakole.cz/wp-content/uploads/2016/05/kalita.jpg" alt="Příprava kávy"/><div class="gov"></div></div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <img id="lb-img" src="" alt=""/>
+</div>
+
+<!-- CATERING -->
+<section id="catering">
+  <div class="cat-bg"></div>
+  <div class="cat-ov"></div>
+  <div class="cat-in">
+    <div class="slabel rv" style="justify-content:center">Přijedeme k vám</div>
+    <h2 class="rv">Kávový <em>catering</em></h2>
+    <p class="rv">Přivezeme celou kavárnu přímo na vaši akci. Festivaly, firemní akce, svatby, výstavy – jsme k dispozici!</p>
+    <div class="cat-cards">
+      <div class="cat-card rv">
+        <span class="cat-ico">🎪</span>
+        <h4>Festivaly &amp; akce</h4>
+        <p>Máme zkušenosti s Prague Coffee Festivalem a dalšími akcemi po celé ČR</p>
+      </div>
+      <div class="cat-card rv">
+        <span class="cat-ico">🏢</span>
+        <h4>Firemní akce</h4>
+        <p>Výběrová káva přímo u vás v kanceláři nebo na firemní párty</p>
+      </div>
+      <div class="cat-card rv">
+        <span class="cat-ico">💒</span>
+        <h4>Svatby &amp; oslavy</h4>
+        <p>Espresso bar na vaší svatbě nebo soukromé oslavě</p>
+      </div>
+    </div>
+    <div class="rv">
+      <a href="mailto:info@cafenakole.cz" class="btn btn-a">✉️ Napsat nám</a>
+    </div>
+  </div>
+</section>
+
+<!-- KONTAKT -->
+<section id="kontakt">
+  <div class="container">
+    <div class="slabel rv">Přijďte na kávu</div>
+    <h2 class="stitle rv">Kontakt <em>&amp; otevírací doba</em></h2>
+    <div class="sdiv rv"><div class="sdl"></div><div class="sdot"></div><div class="sdl r"></div></div>
+    <div class="cg">
+      <div class="rv-l">
+        <h3>café Na kole</h3>
+        <div class="citem">
+          <div class="cion">📍</div>
+          <div class="ctxt"><strong>Adresa</strong><span>Velké náměstí 130/24</span><span>500 03 Hradec Králové</span></div>
+        </div>
+        <div class="citem">
+          <div class="cion">📞</div>
+          <div class="ctxt"><strong>Telefon</strong><a href="tel:495458460">495 458 460</a><span style="font-size:.75rem;font-style:italic">(volejte během otevírací doby)</span></div>
+        </div>
+        <div class="citem">
+          <div class="cion">✉️</div>
+          <div class="ctxt"><strong>E-mail</strong><a href="mailto:info@cafenakole.cz">info@cafenakole.cz</a></div>
+        </div>
+        <div class="soc-row">
+          <a href="http://www.facebook.com/cafenakole" target="_blank" rel="noopener" class="sbtn">📘 Facebook</a>
+          <a href="http://www.instagram.com/cafenakole/" target="_blank" rel="noopener" class="sbtn">📸 Instagram</a>
+          <a href="http://www.twitter.com/cafenakole" target="_blank" rel="noopener" class="sbtn">𝕏 Twitter</a>
+        </div>
+        <h4 style="font-family:'Crimson Text',serif;font-size:1.3rem;font-style:italic;color:var(--amber);margin:1.8rem 0 .8rem">Otevírací doba</h4>
+        <div class="oh-wrap">
+          <div class="oh-row"><span class="oh-day">Pondělí</span><span class="oh-time">8:00 – 19:00</span></div>
+          <div class="oh-row"><span class="oh-day">Úterý – Čtvrtek</span><span class="oh-time">8:00 – 20:00</span></div>
+          <div class="oh-row"><span class="oh-day">Pátek</span><span class="oh-time">8:00 – 22:00</span></div>
+          <div class="oh-row"><span class="oh-day">Sobota</span><span class="oh-time">10:00 – 22:00</span></div>
+          <div class="oh-row"><span class="oh-day">Neděle</span><span class="oh-time">10:00 – 20:00</span></div>
+        </div>
+      </div>
+      <div class="rv-r">
+        <div class="map-frame">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2552.5!2d15.8354!3d50.2101!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470c2b4d3c000001%3A0x1!2sVelk%C3%A9+n%C3%A1m%C4%9Bst%C3%AD+130%2F24%2C+500+03+Hradec+Kr%C3%A1lov%C3%A9!5e0!3m2!1scs!2scz!4v1" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <div style="margin-top:1.5rem;background:rgba(204,140,30,.05);border:1px solid var(--border);border-radius:2px;padding:1.5rem">
+          <h4 style="font-family:'Crimson Text',serif;font-size:1.1rem;font-style:italic;color:var(--cream);margin-bottom:.7rem">☕ Věděli jste, že…</h4>
+          <p style="color:var(--muted);font-size:.83rem;line-height:1.7">Kávu si můžete vzít <strong style="color:var(--cream2)">s sebou</strong> do vlastního hrníčku nebo Otoč kelímku a získat <strong style="color:var(--amber)">10% slevu</strong> na každý nápoj. Pomáhejte s námi snižovat množství jednorázového odpadu! ♻️</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="flogo">café <em>Na kole</em></div>
+  <div class="fline"></div>
+  <p>Velké náměstí 130/24, 500 03 Hradec Králové &nbsp;·&nbsp; <a href="tel:495458460">495 458 460</a></p>
+  <p style="margin-top:.3rem">© 2024 café Na kole &nbsp;·&nbsp; <a href="http://www.cafenakole.cz" target="_blank" rel="noopener">cafenakole.cz</a></p>
+</footer>
+
+<script>
+// ── STEAM / RISING PARTICLES ──
+(function(){
+  var c=document.getElementById('steam-canvas');
+  if(!c)return;
+  var ctx=c.getContext('2d');
+  var W,H,drops=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+
+  function Drop(){this.init()}
+  Drop.prototype.init=function(){
+    this.x=Math.random()*W;
+    this.y=H+20;
+    this.size=1+Math.random()*3;
+    this.vy=-(0.3+Math.random()*0.6);
+    this.vx=(Math.random()-.5)*0.3;
+    this.life=0;
+    this.max=H*(0.5+Math.random()*0.6);
+    this.wobble=Math.random()*Math.PI*2;
+    this.wobbleSpeed=0.01+Math.random()*0.02;
+    this.warm=Math.random()>.6; // amber vs cream
+  };
+  Drop.prototype.step=function(){
+    this.life+=Math.abs(this.vy);
+    this.wobble+=this.wobbleSpeed;
+    this.x+=this.vx+Math.sin(this.wobble)*0.4;
+    this.y+=this.vy;
+    if(this.life>this.max)this.init();
+  };
+  Drop.prototype.draw=function(){
+    var prog=this.life/this.max;
+    var a=Math.sin(prog*Math.PI)*0.35;
+    if(this.warm){
+      ctx.fillStyle='rgba(204,140,30,'+a+')';
+    }else{
+      ctx.fillStyle='rgba(240,228,206,'+a+')';
+    }
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+  };
+
+  for(var i=0;i<80;i++){
+    var d=new Drop();
+    d.y=Math.random()*H; // start scattered
+    d.life=Math.random()*d.max;
+    drops.push(d);
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    drops.forEach(function(d){d.step();d.draw()});
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ── NAV ──
+var nav=document.getElementById('nav');
+window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>60)});
+document.getElementById('ham').addEventListener('click',function(){document.getElementById('mobmenu').classList.add('open')});
+document.getElementById('mobclose').addEventListener('click',function(){document.getElementById('mobmenu').classList.remove('open')});
+document.querySelectorAll('.mob-link').forEach(function(l){l.addEventListener('click',function(){document.getElementById('mobmenu').classList.remove('open')})});
+
+// ── MENU TABS ──
+document.querySelectorAll('.mtab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.mtab').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.mpanel').forEach(function(x){x.classList.remove('on')});
+    t.classList.add('on');
+    var p=document.getElementById('m-'+t.dataset.m);
+    if(p)p.classList.add('on');
+  });
+});
+
+// ── SCROLL REVEAL ──
+var obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}
+  });
+},{threshold:.08,rootMargin:'0px 0px -20px 0px'});
+document.querySelectorAll('.rv,.rv-l,.rv-r').forEach(function(el){obs.observe(el)});
+
+// ── LIGHTBOX ──
+function openLb(item){
+  var src=item.querySelector('img').src;
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb').classList.add('open');
+}
+function closeLb(){document.getElementById('lb').classList.remove('open')}
+document.getElementById('lb').addEventListener('click',function(e){if(e.target===this)closeLb()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb()});
+</script>
+</body>
+</html>
